@@ -1,0 +1,96 @@
+version: '3.8'
+
+services:
+  # Admin Dashboard Development
+  admin:
+    build:
+      context: ./enatega-multivendor-admin
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./enatega-multivendor-admin:/app
+      - /app/node_modules
+    command: npm start
+
+  # Web App Development
+  web:
+    build:
+      context: ./enatega-multivendor-web
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./enatega-multivendor-web:/app
+      - /app/node_modules
+    command: npm start
+
+  # Mobile App Development
+  mobile_dev:
+    build:
+      context: ./enatega-multivendor-app
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./enatega-multivendor-app:/app
+      - /app/node_modules
+    command: npm start
+
+  # Restaurant App Development
+  restaurant_dev:
+    build:
+      context: ./enatega-multivendor-restaurant
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8081"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./enatega-multivendor-restaurant:/app
+      - /app/node_modules
+    command: npm start
+
+  # Rider App Development
+  rider_dev:
+    build:
+      context: ./enatega-multivendor-rider
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8081"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./enatega-multivendor-rider:/app
+      - /app/node_modules
+    command: npm start
+
+  # MongoDB Development
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=dev_user
+      - MONGO_INITDB_ROOT_PASSWORD=dev_password
+
+  # Redis Development
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+volumes:
+  mongodb_data:
+  redis_data: 

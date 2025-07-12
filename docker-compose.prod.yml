@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # Admin Dashboard
+  admin:
+    build:
+      context: ./enatega-multivendor-admin
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  # Web App
+  web:
+    build:
+      context: ./enatega-multivendor-web
+      dockerfile: Dockerfile
+    ports:
+      - "3001:80"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  # Mobile App Build Environment
+  mobile_build:
+    build:
+      context: ./enatega-multivendor-app
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - mobile_builds:/app/android/app/build
+      - mobile_builds:/app/ios/build
+
+  # Restaurant App Build Environment
+  restaurant_build:
+    build:
+      context: ./enatega-multivendor-restaurant
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - restaurant_builds:/app/android/app/build
+      - restaurant_builds:/app/ios/build
+
+  # Rider App Build Environment
+  rider_build:
+    build:
+      context: ./enatega-multivendor-rider
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - rider_builds:/app/android/app/build
+      - rider_builds:/app/ios/build
+
+  # MongoDB
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+    restart: unless-stopped
+
+  # Redis
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - admin
+      - web
+    restart: unless-stopped
+
+volumes:
+  mongodb_data:
+  redis_data:
+  mobile_builds:
+  restaurant_builds:
+  rider_builds: 
